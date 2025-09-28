@@ -1,0 +1,22 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:ShaftWeb}",
+            "name": "Debug WebDemo",
+            "program": "${workspaceFolder:ShaftWeb}/.build/debug/WebDemo",
+            "preLaunchTask": "swift: Build Debug WebDemo"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:ShaftWeb}",
+            "name": "Release WebDemo",
+            "program": "${workspaceFolder:ShaftWeb}/.build/release/WebDemo",
+            "preLaunchTask": "swift: Build Release WebDemo"
+        }
+    ]
+}
