@@ -2,10 +2,14 @@ import JavaScriptKit
 import Shaft
 import SwiftMath
 
+/// Native view implementation that renders to an HTML canvas element using Canvas 2D API
 public class ShaftCanvasView: Shaft.NativeView {
-    public init(viewID: Int, canvasElement: JSValue) {
+    public init(viewID: Int, canvasElement: JSValue, onMetricsChanged: ((ShaftCanvasView) -> Void)?)
+    {
         self.viewID = viewID
         self.canvasElement = canvasElement
+        self.onMetricsChanged = onMetricsChanged
+        setupResizeObserver()
     }
 
     public let viewID: Int
@@ -17,6 +21,12 @@ public class ShaftCanvasView: Shaft.NativeView {
     }
 
     public var canvasElement: JSValue
+
+    /// Callback invoked when canvas size changes
+    public var onMetricsChanged: ((ShaftCanvasView) -> Void)?
+
+    private var resizeObserver: JSValue?
+    private var resizeObserverClosure: JSClosure?
 
     public var physicalSize: Shaft.ISize {
         if isDestroyed {
@@ -216,6 +226,41 @@ public class ShaftCanvasView: Shaft.NativeView {
     func markDestroyed() {
         destroyed = true
         stopTextInput()  // Clean up text input when view is destroyed
+        cleanupResizeObserver()  // Clean up resize observer
+    }
+
+    /// Sets up ResizeObserver to monitor canvas size changes
+    private func setupResizeObserver() {
+        let closure = JSClosure { [weak self] entries in
+            print("resizeObserverClosure")
+
+            guard let self = self else { return .undefined }
+
+            // Check if size actually changed to avoid unnecessary callbacks
+            if !self.isDestroyed {
+                self.onMetricsChanged?(self)
+            }
+
+            return .undefined
+        }
+
+        resizeObserverClosure = closure
+
+        // Create ResizeObserver instance
+        let ResizeObserver = JSObject.global.ResizeObserver.function!
+        resizeObserver = ResizeObserver.new(closure).jsValue
+
+        // Start observing the canvas element
+        _ = resizeObserver?.observe(canvasElement)
+    }
+
+    /// Cleans up the ResizeObserver
+    private func cleanupResizeObserver() {
+        if let observer = resizeObserver {
+            _ = observer.disconnect()
+            resizeObserver = nil
+        }
+        resizeObserverClosure = nil
     }
 
     public var onTextEditing: Shaft.TextEditingCallback?
@@ -230,6 +275,7 @@ public class ShaftCanvasView: Shaft.NativeView {
     }
 }
 
+/// Canvas implementation that delegates drawing operations to HTML Canvas 2D rendering context
 class Canvas2DCanvas: Canvas {
     func rotate(_ radians: Float) {
         let _ = renderingContext2D.rotate(Double(radians))

@@ -1,5 +1,5 @@
 {
-  "originHash" : "8ca9e22b14837519b073cff6379a3389046f4ff58d49e96ecae18592bc5208e0",
+  "originHash" : "b3b71c63f05bb8f786fc67f21cac2412573e4701de903b5904d11f81e43d8c00",
   "pins" : [
     {
       "identity" : "javascriptkit",
@@ -17,6 +17,14 @@
       "state" : {
         "revision" : "16da5c62dd737258c6df2e8c430f8a3202f655a7",
         "version" : "4.2.0"
+      }
+    },
+    {
+      "identity" : "shaft",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ShaftUI/Shaft",
+      "state" : {
+        "revision" : "42b227b4903ce3fc78049d449210f7c0ce90a8cc"
       }
     },
     {

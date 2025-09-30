@@ -78,7 +78,10 @@ public class ShaftWebBackend: Backend {
         let canvas = createCanvasElement()
         let view = ShaftCanvasView(
             viewID: nextViewID,
-            canvasElement: canvas
+            canvasElement: canvas,
+            onMetricsChanged: { [weak self] view in
+                self?.onMetricsChanged?(view.viewID)
+            }
         )
 
         nextViewID += 1
